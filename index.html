@@ -401,6 +401,35 @@
     letter-spacing:0;
   }
 
+  .quickStats{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:12px;
+    margin-top:14px;
+  }
+
+  .stat{
+    border:1px solid rgba(255,255,255,.10);
+    background:rgba(255,255,255,.035);
+    border-radius:16px;
+    padding:14px;
+  }
+
+  .statLabel{
+    font-size:11px;
+    color:var(--muted);
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+
+  .statValue{
+    margin-top:8px;
+    font-size:26px;
+    font-weight:950;
+    letter-spacing:-1px;
+  }
+
   .todoComposer{
     margin-top:14px;
     display:flex;
@@ -632,6 +661,27 @@
         <div class="card">
           <div class="cardInner">
             <div class="sectionTitleWrap">
+              <h2 class="sectionTitle">Overview</h2>
+            </div>
+
+            <div class="quickStats">
+              <div class="stat">
+                <div class="statLabel">Mode</div>
+                <div class="statValue">Admin</div>
+              </div>
+              <div class="stat">
+                <div class="statLabel">Club</div>
+                <div class="statValue" id="clubStat">—</div>
+              </div>
+            </div>
+
+            <div class="sub">This page is theme-ready by club slug and accepts live theme values sent from Wix.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardInner">
+            <div class="sectionTitleWrap">
               <h2 class="sectionTitle">To Do List</h2>
             </div>
 
@@ -729,7 +779,7 @@ function applyThemeFromPayload(payload){
 }
 
 function post(type, payload = {}){
-  window.parent.postMessage({ type, payload }, "*");
+  window.parent.postMessage({ type, ...(payload || {}) }, "*");
 }
 
 function toast(msg){
@@ -774,7 +824,9 @@ function renderTodos(){
   el.querySelectorAll("[data-delete-id]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      deleteTodo(btn.getAttribute("data-delete-id"));
+      const id = btn.getAttribute("data-delete-id");
+      if (!id) return;
+      post("ADMIN_TODO_DELETE", { id });
     });
   });
 }
@@ -783,6 +835,9 @@ function render(){
   const slug = state.clubSlug || "default";
   document.getElementById("clubText").textContent = "CLUB: " + slug;
   document.getElementById("clubTag").textContent = slug.toUpperCase();
+  if (document.getElementById("clubStat")) {
+    document.getElementById("clubStat").textContent = slug;
+  }
   renderTodos();
 }
 
@@ -793,17 +848,9 @@ function navigate(key){
     return;
   }
 
-  window.parent.postMessage({
-    type: "ADMIN_OFFICE_NAVIGATE",
+  post("ADMIN_OFFICE_NAVIGATE", {
     route,
     clubSlug: state.clubSlug
-  }, "*");
-}
-
-function syncTodos(){
-  post("ADMIN_TODOS_CHANGED", {
-    clubSlug: state.clubSlug,
-    todos: state.todos
   });
 }
 
@@ -816,24 +863,8 @@ function addTodo(){
     return;
   }
 
-  state.todos.unshift({
-    id: uid(),
-    text
-  });
-
+  post("ADMIN_TODO_ADD", { text });
   input.value = "";
-  renderTodos();
-  syncTodos();
-}
-
-function deleteTodo(id){
-  const before = state.todos.length;
-  state.todos = state.todos.filter(item => item.id !== id);
-
-  if(state.todos.length === before) return;
-
-  renderTodos();
-  syncTodos();
 }
 
 window.addEventListener("message", (e) => {
@@ -841,54 +872,44 @@ window.addEventListener("message", (e) => {
   if(!m.type) return;
 
   if(m.type === "ADMIN_OFFICE_INIT"){
-    const payload = m.payload || m;
+    state.clubSlug = m.clubSlug || m.slug || "default";
 
-    state.clubSlug = payload.clubSlug || payload.slug || "default";
-
-    if(payload.routes){
+    if(m.routes){
       state.routes = {
         ...state.routes,
-        ...payload.routes
+        ...m.routes
       };
     }
 
-    if(Array.isArray(payload.todos)){
-      state.todos = payload.todos
+    if(Array.isArray(m.todos)){
+      state.todos = m.todos
         .map(item => ({
-          id: clean(item?.id) || uid(),
+          id: clean(item?.id),
           text: clean(item?.text || item)
         }))
-        .filter(item => item.text);
+        .filter(item => item.id || item.text);
     }
 
-    applyThemeFromPayload(payload);
-    render();
-    return;
-  }
-
-  if(m.type === "APPLY_THEME"){
-    const payload = m.payload || m;
-    if(payload.clubSlug) state.clubSlug = payload.clubSlug;
-    applyThemeFromPayload(payload);
+    applyThemeFromPayload(m);
     render();
     return;
   }
 
   if(m.type === "SET_ADMIN_TODOS"){
-    const payload = m.payload || {};
-    const todos = Array.isArray(payload.todos) ? payload.todos : [];
+    const todos = Array.isArray(m.todos) ? m.todos : [];
     state.todos = todos
       .map(item => ({
-        id: clean(item?.id) || uid(),
+        id: clean(item?.id),
         text: clean(item?.text || item)
       }))
-      .filter(item => item.text);
+      .filter(item => item.id || item.text);
+
     renderTodos();
     return;
   }
 
   if(m.type === "TOAST"){
-    toast(m.payload?.message || "OK");
+    toast(m.message || "OK");
     return;
   }
 });
@@ -909,10 +930,7 @@ document.getElementById("todoInput").addEventListener("keydown", (e) => {
   }
 });
 
-try{
-  post("ADMIN_OFFICE_READY", {});
-}catch(e){}
-
+post("ADMIN_OFFICE_READY");
 render();
 </script>
 
