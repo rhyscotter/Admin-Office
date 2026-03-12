@@ -1,0 +1,971 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin Office</title>
+<style>
+  :root{
+    --panel:rgba(17,17,17,.88);
+    --border:rgba(255,255,255,.10);
+    --text:#fff;
+    --muted:rgba(255,255,255,.62);
+
+    --accent:#7B2EFF;
+    --accent2:#B266FF;
+    --clubGlow:rgba(123,46,255,.18);
+
+    --radius:26px;
+  }
+
+  *{box-sizing:border-box}
+
+  html,body{
+    margin:0;
+    padding:0;
+    background:transparent;
+  }
+
+  body{
+    color:var(--text);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  }
+
+  .stage{
+    min-height:100vh;
+    background:
+      radial-gradient(1000px 600px at 20% -10%, rgba(255,255,255,.05), transparent 60%),
+      linear-gradient(180deg,#000 0%,#050505 100%);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .stage::before{
+    content:"";
+    position:absolute;
+    inset:-40% -20%;
+    transform:rotate(-14deg);
+    background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.05), rgba(255,255,255,0));
+    opacity:.18;
+    pointer-events:none;
+  }
+
+  .stage::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:radial-gradient(800px 520px at 80% 18%, var(--clubGlow), transparent 62%);
+    opacity:.9;
+    pointer-events:none;
+    animation:glowPulse 2.8s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse{
+    0%{opacity:.55}
+    50%{opacity:1}
+    100%{opacity:.55}
+  }
+
+  .top{
+    position:sticky;
+    top:0;
+    z-index:10;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    background:rgba(11,13,16,.72);
+    border-bottom:1px solid var(--border);
+  }
+
+  .topInner{
+    max-width:1200px;
+    margin:0 auto;
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:relative;
+    z-index:2;
+    flex-wrap:wrap;
+  }
+
+  .kicker{
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:1.6px;
+    text-transform:uppercase;
+  }
+
+  .subkicker{
+    margin-top:6px;
+    font-size:12px;
+    color:var(--muted);
+    font-weight:650;
+  }
+
+  .pill{
+    padding:10px 14px;
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:999px;
+    background:rgba(255,255,255,.04);
+    font-size:12px;
+    font-weight:800;
+    position:relative;
+    overflow:hidden;
+    white-space:nowrap;
+  }
+
+  .pill::after{
+    content:"";
+    position:absolute;
+    left:12px;
+    right:12px;
+    bottom:8px;
+    height:3px;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--accent), transparent);
+    transform:scaleX(.35);
+    transform-origin:left;
+    transition:.18s ease;
+    opacity:.95;
+  }
+
+  .pill:hover::after{transform:scaleX(1)}
+
+  .page{
+    max-width:1200px;
+    margin:0 auto;
+    padding:34px 20px 80px;
+    position:relative;
+    z-index:2;
+  }
+
+  .hero{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:18px;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .nameWrap{
+    display:inline-block;
+    position:relative;
+  }
+
+  .name{
+    font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;
+    font-size:52px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    line-height:1;
+    position:relative;
+    padding-bottom:12px;
+    margin:0;
+  }
+
+  .name::after{
+    content:"";
+    position:absolute;
+    left:0;
+    bottom:0;
+    height:6px;
+    width:100%;
+    border-radius:999px;
+    background:linear-gradient(90deg, rgba(255,255,255,.18), transparent);
+    opacity:.9;
+  }
+
+  .nameWrap::before{
+    content:"";
+    position:absolute;
+    height:6px;
+    width:34%;
+    border-radius:999px;
+    bottom:0;
+    left:0;
+    background:linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+    opacity:0;
+    transform:translateX(-8px);
+    pointer-events:none;
+  }
+
+  .nameWrap:hover::before{
+    opacity:1;
+    animation:titleSweep 1.1s linear infinite;
+  }
+
+  @keyframes titleSweep{
+    0%{left:-6%; opacity:.2}
+    20%{opacity:1}
+    100%{left:72%; opacity:.2}
+  }
+
+  .tag{
+    padding:10px 14px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.04);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    box-shadow:0 0 0 1px rgba(255,255,255,.03), 0 0 24px var(--clubGlow);
+  }
+
+  .heroSub{
+    margin:14px 0 0;
+    max-width:760px;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.5;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+  }
+
+  .stack{
+    display:grid;
+    gap:14px;
+  }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:20px;
+    position:relative;
+    overflow:hidden;
+    transition:.18s ease;
+  }
+
+  .card::before{
+    content:"";
+    position:absolute;
+    inset:-60% -20%;
+    transform:rotate(-12deg);
+    background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.05), rgba(255,255,255,0));
+    opacity:.22;
+    pointer-events:none;
+  }
+
+  .card:hover{
+    transform:translateY(-2px);
+    border-color:rgba(255,255,255,.18);
+    box-shadow:0 0 0 1px rgba(255,255,255,.03), 0 0 28px var(--clubGlow);
+  }
+
+  .cardInner{
+    position:relative;
+    z-index:2;
+  }
+
+  .cardStrong{
+    box-shadow:0 0 0 1px rgba(255,255,255,.03), 0 0 32px var(--clubGlow);
+  }
+
+  .sectionTitleWrap{
+    position:relative;
+    display:inline-block;
+  }
+
+  .sectionTitle{
+    font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;
+    font-size:18px;
+    text-transform:uppercase;
+    letter-spacing:.8px;
+    margin:0;
+    padding-bottom:10px;
+    position:relative;
+    color:rgba(255,255,255,.92);
+  }
+
+  .sectionTitle::after{
+    content:"";
+    position:absolute;
+    left:0;
+    bottom:0;
+    height:4px;
+    width:100%;
+    border-radius:999px;
+    background:linear-gradient(90deg, rgba(255,255,255,.16), transparent);
+    opacity:.95;
+  }
+
+  .sectionTitleWrap::before{
+    content:"";
+    position:absolute;
+    left:0;
+    bottom:0;
+    width:36%;
+    height:4px;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+    opacity:0;
+    pointer-events:none;
+  }
+
+  .card:hover .sectionTitleWrap::before{
+    opacity:1;
+    animation:cardLineSweep .95s linear infinite;
+  }
+
+  @keyframes cardLineSweep{
+    0%{left:-8%; opacity:.2}
+    20%{opacity:1}
+    100%{left:74%; opacity:.2}
+  }
+
+  .sub{
+    margin-top:10px;
+    font-size:13px;
+    color:var(--muted);
+    white-space:pre-wrap;
+    line-height:1.45;
+  }
+
+  .buttonGrid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:12px;
+    margin-top:14px;
+  }
+
+  @media(max-width:700px){
+    .buttonGrid{grid-template-columns:1fr;}
+  }
+
+  .btn{
+    padding:16px 16px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.04);
+    color:#fff;
+    font-weight:900;
+    letter-spacing:.7px;
+    font-size:12px;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:.14s ease;
+    position:relative;
+    overflow:hidden;
+    text-align:left;
+    min-height:84px;
+  }
+
+  .btn::after{
+    content:"";
+    position:absolute;
+    left:12px;
+    right:12px;
+    bottom:10px;
+    height:4px;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--accent), transparent);
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:.18s ease;
+    opacity:.95;
+  }
+
+  .btn:hover{
+    transform:translateY(-1px);
+    background:rgba(255,255,255,.08);
+    border-color:rgba(255,255,255,.18);
+    box-shadow:0 0 28px var(--clubGlow);
+  }
+
+  .btn:hover::after{transform:scaleX(1)}
+  .btn:active{transform:translateY(0) scale(.99);}
+
+  .btnTitle{
+    display:block;
+    font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;
+    font-size:20px;
+    letter-spacing:.4px;
+    margin-bottom:6px;
+  }
+
+  .btnCopy{
+    display:block;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.35;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    font-weight:700;
+    text-transform:none;
+    letter-spacing:0;
+  }
+
+  .quickStats{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:12px;
+    margin-top:14px;
+  }
+
+  .stat{
+    border:1px solid rgba(255,255,255,.10);
+    background:rgba(255,255,255,.035);
+    border-radius:16px;
+    padding:14px;
+  }
+
+  .statLabel{
+    font-size:11px;
+    color:var(--muted);
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+
+  .statValue{
+    margin-top:8px;
+    font-size:26px;
+    font-weight:950;
+    letter-spacing:-1px;
+  }
+
+  .todoComposer{
+    margin-top:14px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .todoInput{
+    flex:1;
+    min-width:240px;
+    padding:14px 16px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.04);
+    color:#fff;
+    outline:none;
+    font-size:14px;
+    font-weight:700;
+  }
+
+  .todoInput::placeholder{
+    color:rgba(255,255,255,.45);
+  }
+
+  .todoInput:focus{
+    border-color:rgba(255,255,255,.22);
+    box-shadow:0 0 0 1px rgba(255,255,255,.03), 0 0 20px var(--clubGlow);
+  }
+
+  .todoAddBtn{
+    padding:14px 18px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.04);
+    color:#fff;
+    font-weight:900;
+    letter-spacing:.8px;
+    font-size:12px;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:.14s ease;
+    position:relative;
+    overflow:hidden;
+    min-width:110px;
+  }
+
+  .todoAddBtn::after{
+    content:"";
+    position:absolute;
+    left:12px;
+    right:12px;
+    bottom:10px;
+    height:4px;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--accent), transparent);
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:.18s ease;
+    opacity:.95;
+  }
+
+  .todoAddBtn:hover{
+    transform:translateY(-1px);
+    background:rgba(255,255,255,.08);
+    border-color:rgba(255,255,255,.18);
+    box-shadow:0 0 28px var(--clubGlow);
+  }
+
+  .todoAddBtn:hover::after{transform:scaleX(1)}
+
+  .todoList{
+    margin-top:14px;
+    display:grid;
+    gap:10px;
+  }
+
+  .todoEmpty{
+    padding:18px;
+    border-radius:16px;
+    border:1px dashed rgba(255,255,255,.14);
+    background:rgba(255,255,255,.025);
+    color:var(--muted);
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .todoRow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:14px;
+    border:1px solid rgba(255,255,255,.10);
+    background:rgba(255,255,255,.035);
+    border-radius:16px;
+  }
+
+  .todoText{
+    flex:1;
+    min-width:0;
+    color:#fff;
+    font-size:14px;
+    font-weight:800;
+    line-height:1.4;
+    word-break:break-word;
+  }
+
+  .todoDeleteBtn{
+    flex:none;
+    padding:10px 14px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.04);
+    color:#fff;
+    font-weight:900;
+    letter-spacing:.6px;
+    font-size:11px;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:.14s ease;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .todoDeleteBtn::after{
+    content:"";
+    position:absolute;
+    left:10px;
+    right:10px;
+    bottom:8px;
+    height:3px;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--accent), transparent);
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:.18s ease;
+    opacity:.95;
+  }
+
+  .todoDeleteBtn:hover{
+    transform:translateY(-1px);
+    background:rgba(255,255,255,.08);
+    border-color:rgba(255,255,255,.18);
+    box-shadow:0 0 20px var(--clubGlow);
+  }
+
+  .todoDeleteBtn:hover::after{transform:scaleX(1)}
+
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:22px;
+    transform:translateX(-50%);
+    background:rgba(0,0,0,.68);
+    border:1px solid rgba(255,255,255,.12);
+    padding:12px 14px;
+    border-radius:14px;
+    color:#fff;
+    font-weight:750;
+    font-size:12px;
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    display:none;
+    z-index:9999;
+  }
+</style>
+</head>
+
+<body>
+<div class="stage">
+
+  <div class="top">
+    <div class="topInner">
+      <div>
+        <div class="kicker" id="roleText">ROLE: Admin</div>
+        <div class="subkicker" id="clubText">CLUB: —</div>
+      </div>
+      <div class="pill" id="today">ALL IN ONE</div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="hero">
+      <div>
+        <div class="nameWrap">
+          <h1 class="name" id="adminTitle">Admin Office</h1>
+        </div>
+        <div class="heroSub">
+          Manage club structure, communication, staff, players, and internal oversight from one place.
+        </div>
+      </div>
+
+      <div class="tag" id="clubTag">CLUB ADMIN</div>
+    </div>
+
+    <div class="grid">
+      <div class="stack">
+
+        <div class="card cardStrong">
+          <div class="cardInner">
+            <div class="sectionTitleWrap">
+              <h2 class="sectionTitle">Quick Access</h2>
+            </div>
+
+            <div class="buttonGrid">
+              <button class="btn" data-key="teams">
+                <span class="btnTitle">Teams</span>
+                <span class="btnCopy">Go to team admin tools</span>
+              </button>
+
+              <button class="btn" data-key="parentsPlayers">
+                <span class="btnTitle">Parents &amp; Players</span>
+                <span class="btnCopy">Open player and family management</span>
+              </button>
+
+              <button class="btn" data-key="coaches">
+                <span class="btnTitle">Coaches</span>
+                <span class="btnCopy">Access coach-side admin controls</span>
+              </button>
+
+              <button class="btn" data-key="alerts">
+                <span class="btnTitle">Alerts</span>
+                <span class="btnCopy">View and manage announcements</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardInner">
+            <div class="sectionTitleWrap">
+              <h2 class="sectionTitle">Overview</h2>
+            </div>
+
+            <div class="quickStats">
+              <div class="stat">
+                <div class="statLabel">Mode</div>
+                <div class="statValue">Admin</div>
+              </div>
+              <div class="stat">
+                <div class="statLabel">Club</div>
+                <div class="statValue" id="clubStat">—</div>
+              </div>
+            </div>
+
+            <div class="sub">This page is theme-ready by club slug and accepts live theme values sent from Wix.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardInner">
+            <div class="sectionTitleWrap">
+              <h2 class="sectionTitle">To Do List</h2>
+            </div>
+
+            <div class="sub">Create admin notes or action items below. Items can be added and deleted.</div>
+
+            <div class="todoComposer">
+              <input
+                id="todoInput"
+                class="todoInput"
+                type="text"
+                maxlength="140"
+                placeholder="Add a new to do item..."
+              />
+              <button id="todoAddBtn" class="todoAddBtn" type="button">Add Task</button>
+            </div>
+
+            <div class="todoList" id="todoList"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+let state = {
+  clubSlug: "default",
+  routes: {
+    teams: "/teams",
+    parentsPlayers: "/parents-players",
+    coaches: "/coaches",
+    alerts: "/alerts"
+  },
+  todos: []
+};
+
+function clean(v){
+  return String(v || "").trim();
+}
+
+function normalizeColor(input){
+  let c = clean(input);
+  if(!c) return "";
+  c = c.replace(/[;,]+$/g,"").trim();
+
+  const hex = c.replace("#","");
+  if(/^[0-9a-fA-F]{6}$/.test(hex)) return "#" + hex.toUpperCase();
+  if(/^rgba?\(/i.test(c)) return c;
+  if(/^[a-zA-Z]+$/.test(c)) return c;
+  return "";
+}
+
+function hexToRgba(hex, alpha = 0.18){
+  const c = clean(hex).replace("#","");
+  if(!/^[0-9a-fA-F]{6}$/.test(c)) return `rgba(123,46,255,${alpha})`;
+
+  const r = parseInt(c.slice(0,2),16);
+  const g = parseInt(c.slice(2,4),16);
+  const b = parseInt(c.slice(4,6),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function uid(){
+  return "todo_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8);
+}
+
+function applyThemeFromPayload(payload){
+  const theme = payload?.theme || payload || {};
+
+  const accent =
+    normalizeColor(theme.accent) ||
+    normalizeColor(theme.colorPrimary) ||
+    normalizeColor(theme.primary) ||
+    "#7B2EFF";
+
+  const accent2 =
+    normalizeColor(theme.accent2) ||
+    normalizeColor(theme.colorSecondary) ||
+    normalizeColor(theme.secondary) ||
+    accent;
+
+  const glow =
+    normalizeColor(theme.glow) ||
+    normalizeColor(theme.clubGlow) ||
+    hexToRgba(accent, 0.18);
+
+  const r = document.documentElement.style;
+  r.setProperty("--accent", accent);
+  r.setProperty("--accent2", accent2);
+  r.setProperty("--clubGlow", glow);
+}
+
+function post(type, payload = {}){
+  window.parent.postMessage({ type, payload }, "*");
+}
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = String(msg || "");
+  t.style.display = "block";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => {
+    t.style.display = "none";
+  }, 2200);
+}
+
+function escapeHtml(s){
+  return String(s || "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function renderTodos(){
+  const el = document.getElementById("todoList");
+  const todos = Array.isArray(state.todos) ? state.todos : [];
+
+  if(!todos.length){
+    el.innerHTML = `
+      <div class="todoEmpty">
+        No tasks yet. Add your first admin to do item above.
+      </div>
+    `;
+    return;
+  }
+
+  el.innerHTML = todos.map(item => `
+    <div class="todoRow" data-id="${escapeHtml(item.id)}">
+      <div class="todoText">${escapeHtml(item.text)}</div>
+      <button class="todoDeleteBtn" type="button" data-delete-id="${escapeHtml(item.id)}">Delete</button>
+    </div>
+  `).join("");
+
+  el.querySelectorAll("[data-delete-id]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteTodo(btn.getAttribute("data-delete-id"));
+    });
+  });
+}
+
+function render(){
+  const slug = state.clubSlug || "default";
+  document.getElementById("clubText").textContent = "CLUB: " + slug;
+  document.getElementById("clubTag").textContent = slug.toUpperCase();
+  document.getElementById("clubStat").textContent = slug;
+  renderTodos();
+}
+
+function navigate(key){
+  const route = state.routes[key];
+  if(!route){
+    toast("Route not configured.");
+    return;
+  }
+
+  window.parent.postMessage({
+    type: "ADMIN_OFFICE_NAVIGATE",
+    route,
+    clubSlug: state.clubSlug
+  }, "*");
+}
+
+function syncTodos(){
+  post("ADMIN_TODOS_CHANGED", {
+    clubSlug: state.clubSlug,
+    todos: state.todos
+  });
+}
+
+function addTodo(){
+  const input = document.getElementById("todoInput");
+  const text = clean(input.value);
+
+  if(!text){
+    toast("Enter a task first.");
+    return;
+  }
+
+  state.todos.unshift({
+    id: uid(),
+    text
+  });
+
+  input.value = "";
+  renderTodos();
+  syncTodos();
+}
+
+function deleteTodo(id){
+  const before = state.todos.length;
+  state.todos = state.todos.filter(item => item.id !== id);
+
+  if(state.todos.length === before) return;
+
+  renderTodos();
+  syncTodos();
+}
+
+window.addEventListener("message", (e) => {
+  const m = e.data || {};
+  if(!m.type) return;
+
+  if(m.type === "ADMIN_OFFICE_INIT"){
+    const payload = m.payload || m;
+
+    state.clubSlug = payload.clubSlug || payload.slug || "default";
+
+    if(payload.routes){
+      state.routes = {
+        ...state.routes,
+        ...payload.routes
+      };
+    }
+
+    if(Array.isArray(payload.todos)){
+      state.todos = payload.todos
+        .map(item => ({
+          id: clean(item?.id) || uid(),
+          text: clean(item?.text || item)
+        }))
+        .filter(item => item.text);
+    }
+
+    applyThemeFromPayload(payload);
+    render();
+    return;
+  }
+
+  if(m.type === "APPLY_THEME"){
+    const payload = m.payload || m;
+    if(payload.clubSlug) state.clubSlug = payload.clubSlug;
+    applyThemeFromPayload(payload);
+    render();
+    return;
+  }
+
+  if(m.type === "SET_ADMIN_TODOS"){
+    const payload = m.payload || {};
+    const todos = Array.isArray(payload.todos) ? payload.todos : [];
+    state.todos = todos
+      .map(item => ({
+        id: clean(item?.id) || uid(),
+        text: clean(item?.text || item)
+      }))
+      .filter(item => item.text);
+    renderTodos();
+    return;
+  }
+
+  if(m.type === "TOAST"){
+    toast(m.payload?.message || "OK");
+    return;
+  }
+});
+
+document.querySelectorAll("[data-key]").forEach((el) => {
+  el.addEventListener("click", () => {
+    const key = el.getAttribute("data-key");
+    navigate(key);
+  });
+});
+
+document.getElementById("todoAddBtn").addEventListener("click", addTodo);
+
+document.getElementById("todoInput").addEventListener("keydown", (e) => {
+  if(e.key === "Enter"){
+    e.preventDefault();
+    addTodo();
+  }
+});
+
+try{
+  post("ADMIN_OFFICE_READY", {});
+}catch(e){}
+
+render();
+</script>
+
+</body>
+</html>
